@@ -1,0 +1,9 @@
+[project]
+name = "jsample-cli"
+version = "0.1.0"
+description = "Deterministic JSONL sampling with label balance reports."
+authors = [{ name = "Noah Walsh" }]
+requires-python = ">=3.10"
+
+[project.scripts]
+jsample = "jsample:main"
