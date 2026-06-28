@@ -1,3 +1,4 @@
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -66,6 +67,18 @@ class CliTest(unittest.TestCase):
             sample_lines = (root / "out" / "sample.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(sample_lines), 2)
             self.assertTrue(report.exists())
+
+    def test_sqlite_report_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "data.jsonl"
+            data.write_text('{"label":"a"}\n{"label":"b"}\n', encoding="utf-8")
+            database = root / "labels.sqlite"
+            code = main([str(data), "--n", "2", "--sqlite", str(database)])
+            self.assertEqual(code, 0)
+            with sqlite3.connect(database) as connection:
+                rows = connection.execute("SELECT label, count FROM labels ORDER BY label").fetchall()
+            self.assertEqual(rows, [("a", 1), ("b", 1)])
 
 
 if __name__ == "__main__":
